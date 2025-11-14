@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  selemon-exporter:
+    image: ghcr.io/selectel/selemon-exporter:latest
+    container_name: selemon-exporter
+    restart: unless-stopped
+    
+    # Resources
+    deploy:
+      resources:
+        limits:
+          memory: 100m
+          cpus: '1.0'
+    
+    # Settings
+    network_mode: "host"
+    pid: "host"
+    
+    # Volumes
+    volumes:
+      - "/:/host:ro,rslave"
+      - "/dev:/dev:ro"
+      - "/sys:/host/sys:ro"
+      - "/proc:/host/proc:ro"
+  
+    # Privilegies
+    cap_add:
+      - CAP_SYS_RAWIO
+      - CAP_SYS_ADMIN
+      - CAP_SYSLOG
+    
+    security_opt:
+      - "no-new-privileges:true"
+
+    # Device access
+    device_cgroup_rules:
+      - "b 259:* r"  # NVMe devices
+      - "b 8:* r"    # SCSI/SATA devices
+      - "b 3:* r"    # IDE devices
