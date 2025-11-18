@@ -16,6 +16,9 @@ version: '3.8'
 services:
   selemon-exporter:
     image: ghcr.io/selectel/selemon-exporter:latest
+    environment:
+    # Change this value if you want to use custom node_exporter port
+      - EXPORTER_PORT=9100
     container_name: selemon-exporter
     restart: unless-stopped
 
