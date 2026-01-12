@@ -8,6 +8,9 @@ def expected_smartctl_ssd():
 # HELP smartmon_smartctl_version Version of smartctl utility
 # TYPE smartmon_collector_version gauge
 # TYPE smartmon_smartctl_version gauge
+smartmon_bad_blk_ct_lat_erl_raw_string_value{disk="/dev/sda",smart_id="169",serial_number="201527B30B75"} 0
+smartmon_bad_blk_ct_lat_erl_raw_value{disk="/dev/sda",smart_id="169",serial_number="201527B30B75"} 0
+smartmon_bad_blk_ct_lat_erl_value{disk="/dev/sda",smart_id="169",serial_number="201527B30B75"} 100
 smartmon_avg_block_erase_count_raw_string_value{disk="/dev/sda",smart_id="173",serial_number="201527B30B75"} 344
 smartmon_avg_block_erase_count_raw_value{disk="/dev/sda",smart_id="173",serial_number="201527B30B75"} 344
 smartmon_avg_block_erase_count_value{disk="/dev/sda",smart_id="173",serial_number="201527B30B75"} 95
@@ -282,6 +285,28 @@ def smartctl_ssd_data():
                         "auto_keep": True,
                     },
                     "raw": {"value": 74, "string": "74"},
+                },
+                {
+                    "id": 169,
+                    "name": "Bad_Blk_Ct_Lat/Erl",
+                    "value": 100,
+                    "worst": 100,
+                    "thresh": 10,
+                    "when_failed": "",
+                    "flags": {
+                    "value": 0,
+                    "string": "------ ",
+                    "prefailure": False,
+                    "updated_online": False,
+                    "performance": False,
+                    "error_rate": False,
+                    "event_count": False,
+                    "auto_keep": False
+                    },
+                    "raw": {
+                    "value": 0,
+                    "string": "0/0"
+                    }
                 },
                 {
                     "id": 170,

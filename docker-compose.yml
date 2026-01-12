@@ -1,38 +1,84 @@
-version: '3.8'
+volumes:
+  selemon_textfiles:
+  selemon_sslfiles:
 
 services:
-  selemon-exporter:
-    image: ghcr.io/selectel/selemon-exporter:latest
-    environment:
-    # Change this value if you want to use custom node_exporter port
-      - EXPORTER_PORT=9100
-    container_name: selemon-exporter
+  node-exporter:
+    image: prom/node-exporter:v1.10.2
+    container_name: selemon-node-exporter
     restart: unless-stopped
-    
+
+    #Settings
+    network_mode: host
+    pid: host
+    # nobody user
+    user: "65534:65534"
+
+    # Resources
+    deploy:
+      resources:
+        limits:
+          memory: 50m
+          cpus: '1.0'
+
+    volumes:
+      - selemon_textfiles:/var/lib/node_exporter/textfile_collector:rw
+      - selemon_sslfiles:/etc/node_exporter:rw
+      - "/:/host:ro,rslave"
+      - "/proc:/host/proc:ro"
+      - "/sys:/host/sys:ro"
+
+    security_opt:
+      - "no-new-privileges:true"
+
+    command:
+      - "--path.rootfs=/host"
+      - "--path.sysfs=/host/sys"
+      - "--path.procfs=/host/proc"
+      - "--path.udev.data=/host/run/udev/data"
+      - "--collector.filesystem.mount-points-exclude='^/(sys|proc|dev|host|etc|var/lib/docker|run|var/lib/lxcfs|var/lib/kubelet)($|/)'"
+      - "--web.disable-exporter-metrics"
+      - "--web.max-requests=40"
+      - "--collector.cpufreq"
+      - "--collector.ethtool"
+      - "--web.config.file=/etc/node_exporter/web-config.yml"
+    # Specify your custom port here, if needed
+      - "--web.listen-address=:9100"
+      - "--collector.textfile.directory=/var/lib/node_exporter/textfile_collector"
+    entrypoint: >
+      /bin/sh -c "
+      exec /bin/node_exporter \"\$@\""
+    depends_on:
+      - selemon-collector
+
+  selemon-collector:
+    image: ghcr.io/selectel/selemon-exporter:latest
+    container_name: selemon-collector
+    restart: unless-stopped
+
     # Resources
     deploy:
       resources:
         limits:
           memory: 100m
           cpus: '1.0'
-    
+
     # Settings
     network_mode: "host"
     pid: "host"
-    
-    # Volumes
+
     volumes:
-      - "/:/host:ro,rslave"
+      - selemon_textfiles:/var/lib/node_exporter/textfile_collector:rw
+      - selemon_sslfiles:/etc/node_exporter:rw
       - "/dev:/dev:ro"
-      - "/sys:/host/sys:ro"
-      - "/proc:/host/proc:ro"
-  
+      - "/sys:/sys:ro"
+
     # Privilegies
     cap_add:
       - CAP_SYS_RAWIO
       - CAP_SYS_ADMIN
       - CAP_SYSLOG
-    
+
     security_opt:
       - "no-new-privileges:true"
 

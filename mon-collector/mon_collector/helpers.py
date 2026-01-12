@@ -17,11 +17,12 @@ def esc(s):
         return ""
     return str(s).replace("\\", "\\\\").replace("\n", "\\n").replace('"', '\\"')
 
+_METRIC_NAME_RE = re.compile(r'[^a-zA-Z0-9_:]')
 
 def sanitize_metric_name(name: str) -> str:
-    if name is None:
+    if not name:
         return "unknown"
-    return name.replace("-", "_")
+    return _METRIC_NAME_RE.sub('_', name)
 
 
 def metric_line(name, labels, value):
