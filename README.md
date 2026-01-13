@@ -184,3 +184,90 @@ The image includes:
 - Device access is restricted to storage controller block devices
 
 ---
+
+## 🔐 Exposing node_exporter Behind NGINX (SSL Termination)
+
+If you prefer to expose `node_exporter` metrics via **NGINX with SSL termination**, you can run Node Exporter without its built-in HTTPS support and proxy it through NGINX.
+
+### Prerequisites
+
+- NGINX installed on the host
+- Docker and Docker Compose
+- Free TCP port on the host (example below uses `4431`)
+
+---
+
+### Step-by-step Guide
+
+#### 1️⃣ Adjust the docker-compose configuration
+
+Use the `docker-compose.yml` example from above, but **remove the following argument** from the `node-exporter` service:
+
+--web.config.file=/etc/node_exporter/web-config.yml
+
+This disables Node Exporter’s built-in HTTPS support so that SSL can be handled by NGINX.
+
+---
+
+#### 2️⃣ Start the exporter stack
+
+docker compose up -d
+
+---
+
+#### 3️⃣ Copy SSL certificates from the container to the host
+
+The SSL certificates are located inside the collector container. Copy them to the NGINX directory on the host:
+
+docker cp selemon-collector:/etc/node_exporter/ssl /etc/nginx/
+
+As a result, the certificates will be available at:
+
+/etc/nginx/ssl/
+
+---
+
+#### 4️⃣ Configure NGINX
+
+Create a new configuration file:
+
+/etc/nginx/conf.d/node_exporter.conf
+
+With the following content:
+
+server {
+    listen 4431 ssl;
+
+    ssl_certificate     /etc/nginx/ssl/node_exporter.crt;
+    ssl_certificate_key /etc/nginx/ssl/node_exporter.key;
+
+    location / {
+        proxy_pass http://127.0.0.1:9100;
+    }
+}
+
+If you plan to use a different port, update the `listen` directive accordingly.
+
+---
+
+#### 5️⃣ Verify NGINX configuration
+
+nginx -t
+
+---
+
+#### 6️⃣ Ensure the port is available
+
+ss -tulpn | grep :4431
+
+---
+
+#### 7️⃣ Reload NGINX
+
+nginx -s reload
+
+---
+
+After this, Node Exporter metrics will be available via HTTPS:
+
+https://<host>:4431/metrics
